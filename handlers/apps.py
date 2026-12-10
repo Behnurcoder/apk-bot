@@ -176,10 +176,11 @@ async def download_app_file(callback: CallbackQuery, bot: Bot, session: AsyncSes
 
     await callback.answer("Fayl yuborilmoqda, kuting...")
     
+    size_str = latest_ver.file_size or "Noma'lum"
     caption = (
         f"📦 <b>{safe_html(app.title)}</b>\n"
         f"🔢 Versiya: <code>{safe_html(latest_ver.version_number)}</code>\n"
-        f"💾 Hajmi: {safe_html(latest_ver.file_size or 'Noma\'lum')}\n\n"
+        f"💾 Hajmi: {safe_html(size_str)}\n\n"
         f"<i>@AppFinderBot orqali yuklab olindi.</i>"
     )
 

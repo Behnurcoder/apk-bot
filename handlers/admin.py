@@ -512,12 +512,13 @@ async def view_admin_single_app(callback: CallbackQuery, session: AsyncSession):
     latest_ver = app.versions[0] if app.versions else None
     cat_name = app.category.name if app.category else "Kategoriyasiz"
 
+    size_str = latest_ver.file_size if latest_ver else "Noma'lum"
     text = (
         f"📱 <b>{safe_html(app.title)}</b> (ID: {app.id})\n\n"
         f"🗂 <b>Kategoriya:</b> {safe_html(cat_name)}\n"
         f"🔢 <b>Versiya:</b> {safe_html(latest_ver.version_number if latest_ver else 'Yoʻq')}\n"
         f"💻 <b>Platforma:</b> {safe_html(app.platform)}\n"
-        f"💾 <b>Hajmi:</b> {safe_html(latest_ver.file_size if latest_ver else 'Noma\'lum')}\n"
+        f"💾 <b>Hajmi:</b> {safe_html(size_str)}\n"
         f"📥 <b>Yuklab olishlar:</b> {app.downloads_count} ta\n"
         f"👁 <b>Holati:</b> {'🟢 Faol' if app.is_active else '🔴 Yashirin'}\n"
         f"🕒 <b>Yangilangan:</b> {format_datetime(app.updated_at)}\n\n"
@@ -1011,11 +1012,12 @@ async def view_admin_single_channel(callback: CallbackQuery, session: AsyncSessi
         await callback.answer("Kanal topilmadi.", show_alert=True)
         return
 
+    link_str = channel.username or channel.invite_link or "Ko'rsatilmagan"
     text = (
         f"📢 <b>Kanal ma'lumotlari:</b>\n\n"
         f"📌 <b>Nomi:</b> {safe_html(channel.title)}\n"
         f"🆔 <b>Kanal ID:</b> <code>{channel.channel_id}</code>\n"
-        f"🔗 <b>Username/Havola:</b> {channel.username or channel.invite_link or 'Ko\'rsatilmagan'}\n"
+        f"🔗 <b>Username/Havola:</b> {link_str}\n"
         f"📋 <b>Turi:</b> <b>{channel.channel_type}</b>\n"
         f"⚡️ <b>Holati:</b> {'🟢 Faol' if channel.is_active else '🔴 Nofaol'}"
     )
@@ -1577,7 +1579,8 @@ async def toggle_sub_setting(callback: CallbackQuery, session: AsyncSession):
     new_val = "false" if current.lower() in ("true", "1", "yes") else "true"
     await setting_repo.set("mandatory_subscription", new_val)
     await session.commit()
-    await callback.answer(f"Majburiy obuna: {'YOQILDI' if new_val == 'true' else 'O\'CHIRILDI'}!")
+    state_word = "YOQILDI" if new_val == "true" else "O'CHIRILDI"
+    await callback.answer(f"Majburiy obuna: {state_word}!")
     await show_bot_settings(callback, session)
 
 @router.callback_query(F.data == "adm_toggle_setting_maint")
@@ -1587,5 +1590,6 @@ async def toggle_maint_setting(callback: CallbackQuery, session: AsyncSession):
     new_val = "false" if current.lower() in ("true", "1", "yes") else "true"
     await setting_repo.set("maintenance_mode", new_val)
     await session.commit()
-    await callback.answer(f"Texnik tanaffus: {'YOQILDI' if new_val == 'true' else 'O\'CHIRILDI'}!")
+    state_word = "YOQILDI" if new_val == "true" else "O'CHIRILDI"
+    await callback.answer(f"Texnik tanaffus: {state_word}!")
     await show_bot_settings(callback, session)
