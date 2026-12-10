@@ -84,16 +84,16 @@ async def show_category_apps(callback: CallbackQuery, session: AsyncSession):
             current_page=page,
             total_count=total,
             limit=PAGE_LIMIT,
-            prefix="applist",
+            prefix="catapplist",
             category_id=cat_id
         )
     )
     await callback.answer()
 
-@router.callback_query(F.data.startswith("applist_") and F.data.contains("_p_"))
+@router.callback_query(F.data.startswith("catapplist_"))
 async def paginate_category_apps(callback: CallbackQuery, session: AsyncSession):
     """Kategoriya ichida sahifalash."""
-    # Format: applist_{cat_id}_p_{page} yoki applist_p_{page}
+    # Format: catapplist_{cat_id}_p_{page}
     data = callback.data
     parts = data.split("_p_")
     page = int(parts[1])
@@ -120,7 +120,7 @@ async def paginate_category_apps(callback: CallbackQuery, session: AsyncSession)
             current_page=page,
             total_count=total,
             limit=PAGE_LIMIT,
-            prefix="applist",
+            prefix="catapplist",
             category_id=cat_id
         )
     )

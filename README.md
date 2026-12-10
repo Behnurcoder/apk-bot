@@ -136,14 +136,14 @@ cd "C:\Users\NM\Desktop\apk bot"
 ### 3-qadam: Virtual muhit (venv) yaratish
 Loyiha kutubxonalarini tizimdan alohida saqlash uchun virtual muhit yarating:
 ```powershell
-python -m venv venv
+python -m venv .venv
 ```
 
 ---
 
 ### 4-qadam: Virtual muhitni faollashtirish
 ```powershell
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 > [!NOTE]
 > Agar PowerShell skriptlarni ishga tushirish taqiqlanganligi haqida xato bersa (`Execution_Policies`), quyidagi buyruqni bering:

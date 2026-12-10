@@ -26,6 +26,13 @@ def validate_file_name(file_name: str) -> Tuple[bool, Optional[str]]:
         return False, f"Fayl kengaytmasi ruxsat etilmagan ({ext}). Ruxsat etilganlar: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
     return True, None
 
+def validate_file_size(size_bytes: int) -> Tuple[bool, Optional[str]]:
+    """Telegram Bot API tomonidan ruxsat etilgan maksimal hajmni tekshiradi."""
+    if size_bytes and size_bytes > MAX_FILE_SIZE_BYTES:
+        return False, "Fayl hajmi 2 GB dan oshmasligi kerak."
+    return True, None
+
+
 def validate_url(url: str) -> bool:
     regex = re.compile(
         r'^(?:http|ftp)s?://' # http:// or https://

@@ -1,6 +1,7 @@
 import logging
 from aiogram import Router, F, Bot
 from aiogram.types import Message, CallbackQuery
+from aiogram.fsm.context import FSMContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.app_service import AppService
@@ -106,7 +107,7 @@ async def paginate_general_apps(callback: CallbackQuery, session: AsyncSession):
     await callback.answer()
 
 @router.callback_query(F.data.startswith("app_view_"))
-async def view_app_details(callback: CallbackQuery, session: AsyncSession):
+async def view_app_details(callback: CallbackQuery, session: AsyncSession, state: FSMContext):
     """Bitta ilovani to'liq ma'lumotlari bilan ko'rish."""
     app_id = int(callback.data.split("app_view_")[1])
     app_service = AppService(session)
@@ -121,7 +122,16 @@ async def view_app_details(callback: CallbackQuery, session: AsyncSession):
     download_url = latest_ver.download_url if latest_ver else None
 
     card_text = format_app_card(app)
-    kb = get_app_details_keyboard(app_id, has_file=has_file, download_url=download_url)
+    back_callback = "applist_p_1"
+    if await state.get_state() == "SearchStates:showing_results":
+        search_data = await state.get_data()
+        back_callback = f"search_p_{search_data.get('page', 1)}"
+    kb = get_app_details_keyboard(
+        app_id,
+        has_file=has_file,
+        download_url=download_url,
+        back_callback=back_callback,
+    )
 
     try:
         await callback.message.delete()

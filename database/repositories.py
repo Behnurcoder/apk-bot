@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime, date, timezone
 from typing import List, Optional, Tuple
+from uuid import uuid4
 from sqlalchemy import select, update, delete, func, desc, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -77,9 +78,9 @@ class UserRepository:
         return result.scalar_one() or 0
 
     async def count_today(self) -> int:
-        today_start = datetime.combine(date.today(), datetime.min.time())
+        # SQL darajasida sana solishtirish: SQLite/PostgreSQL va tz farqiga bog'liq emas
         result = await self.session.execute(
-            select(func.count(User.id)).where(User.created_at >= today_start)
+            select(func.count(User.id)).where(func.date(User.created_at) == date.today())
         )
         return result.scalar_one() or 0
 
@@ -465,7 +466,8 @@ class SupportRepository:
         self.session = session
 
     async def create_ticket(self, user_id: int, subject: str, initial_message: str) -> SupportTicket:
-        ticket_number = f"TICK-{int(utc_now().timestamp())}"
+        # Millisekond va tasodifiy qism bir soniyada yaratilgan chiptalarning to'qnashuvini oldini oladi
+        ticket_number = f"TICK-{int(utc_now().timestamp() * 1000)}-{uuid4().hex[:6]}"
         ticket = SupportTicket(
             ticket_number=ticket_number,
             user_id=user_id,

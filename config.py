@@ -9,7 +9,8 @@ load_dotenv()
 @dataclass(frozen=True)
 class Config:
     BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
-    SUPERADMIN_ID: int = int(os.getenv("SUPERADMIN_ID", "0"))
+    # Eslatma: muhit o'zgaruvchilari Config.load() da xavfsiz o'qiladi (noto'g'ri qiymat import xatosi bermaydi)
+    SUPERADMIN_ID: int = 0
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./app_finder.db")
     USE_REDIS: bool = os.getenv("USE_REDIS", "false").lower() in ("true", "1", "yes")
     REDIS_URL: Optional[str] = os.getenv("REDIS_URL", "redis://localhost:6379/0")

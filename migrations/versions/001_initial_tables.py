@@ -18,7 +18,7 @@ def upgrade() -> None:
     # 1. Users
     op.create_table(
         'users',
-        sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
+        sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
         sa.Column('telegram_id', sa.BigInteger(), nullable=False),
         sa.Column('first_name', sa.String(length=255), nullable=False),
         sa.Column('last_name', sa.String(length=255), nullable=True),
@@ -26,8 +26,8 @@ def upgrade() -> None:
         sa.Column('language_code', sa.String(length=10), nullable=False, server_default='uz'),
         sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
         sa.Column('is_blocked_by_bot', sa.Boolean(), nullable=False, server_default='false'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('telegram_id')
     )
@@ -41,7 +41,7 @@ def upgrade() -> None:
         sa.Column('slug', sa.String(length=100), nullable=False),
         sa.Column('icon', sa.String(length=20), nullable=False, server_default='📁'),
         sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('name'),
         sa.UniqueConstraint('slug')
@@ -59,8 +59,8 @@ def upgrade() -> None:
         sa.Column('photo_file_id', sa.String(length=255), nullable=True),
         sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
         sa.Column('downloads_count', sa.Integer(), nullable=False, server_default='0'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.ForeignKeyConstraint(['category_id'], ['categories.id'], ondelete='SET NULL'),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('slug')
@@ -80,7 +80,7 @@ def upgrade() -> None:
         sa.Column('file_size', sa.String(length=50), nullable=True),
         sa.Column('download_url', sa.String(length=500), nullable=True),
         sa.Column('is_current', sa.Boolean(), nullable=False, server_default='true'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.ForeignKeyConstraint(['app_id'], ['apps.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
     )
@@ -95,7 +95,7 @@ def upgrade() -> None:
         sa.Column('role', sa.String(length=20), nullable=False, server_default='ADMIN'),
         sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
         sa.Column('permissions', sa.Text(), nullable=False, server_default='all'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('telegram_id')
     )
@@ -111,7 +111,7 @@ def upgrade() -> None:
         sa.Column('invite_link', sa.String(length=500), nullable=True),
         sa.Column('channel_type', sa.String(length=30), nullable=False, server_default='MANDATORY'),
         sa.Column('is_active', sa.Boolean(), nullable=False, server_default='true'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('channel_id')
     )
@@ -124,8 +124,8 @@ def upgrade() -> None:
         sa.Column('user_id', sa.BigInteger(), nullable=False),
         sa.Column('subject', sa.String(length=255), nullable=False),
         sa.Column('status', sa.String(length=30), nullable=False, server_default='YANGI'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.ForeignKeyConstraint(['user_id'], ['users.telegram_id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('ticket_number')
@@ -140,7 +140,7 @@ def upgrade() -> None:
         sa.Column('sender_type', sa.String(length=20), nullable=False),
         sa.Column('sender_telegram_id', sa.BigInteger(), nullable=False),
         sa.Column('message_text', sa.Text(), nullable=False),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.ForeignKeyConstraint(['ticket_id'], ['support_tickets.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
     )
@@ -157,7 +157,7 @@ def upgrade() -> None:
         sa.Column('sent_count', sa.Integer(), nullable=False, server_default='0'),
         sa.Column('failed_count', sa.Integer(), nullable=False, server_default='0'),
         sa.Column('status', sa.String(length=20), nullable=False, server_default='COMPLETED'),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id')
     )
 
@@ -169,7 +169,7 @@ def upgrade() -> None:
         sa.Column('user_telegram_id', sa.BigInteger(), nullable=False),
         sa.Column('version_number', sa.String(length=50), nullable=True),
         sa.Column('download_type', sa.String(length=30), nullable=False, server_default='TELEGRAM_FILE'),
-        sa.Column('downloaded_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('downloaded_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.ForeignKeyConstraint(['app_id'], ['apps.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
     )
@@ -181,7 +181,7 @@ def upgrade() -> None:
         sa.Column('admin_telegram_id', sa.BigInteger(), nullable=False),
         sa.Column('action', sa.String(length=100), nullable=False),
         sa.Column('details', sa.Text(), nullable=True),
-        sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id')
     )
 
@@ -192,7 +192,7 @@ def upgrade() -> None:
         sa.Column('key', sa.String(length=100), nullable=False),
         sa.Column('value', sa.Text(), nullable=False),
         sa.Column('description', sa.String(length=255), nullable=True),
-        sa.Column('updated_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
+        sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('key')
     )

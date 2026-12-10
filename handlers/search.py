@@ -42,9 +42,8 @@ async def process_search_query(message: Message, state: FSMContext, session: Asy
     app_service = AppService(session)
     apps, total = await app_service.search_apps(query=query_text, page=1, limit=PAGE_LIMIT, only_active=True)
 
-    await state.clear()
-
     if not apps:
+        await state.clear()
         admin_repo = AdminRepository(session)
         is_admin = await admin_repo.is_admin(message.from_user.id)
         not_found_text = (
@@ -58,6 +57,9 @@ async def process_search_query(message: Message, state: FSMContext, session: Asy
         )
         return
 
+    await state.update_data(query=query_text, page=1)
+    await state.set_state(SearchStates.showing_results)
+
     text = f"🔎 <b>«{safe_html(query_text)}»</b> bo'yicha topilgan natijalar ({total} ta):\n\nKerakli ilovani tanlang:"
     await message.answer(
         text,
@@ -67,6 +69,35 @@ async def process_search_query(message: Message, state: FSMContext, session: Asy
             current_page=1,
             total_count=total,
             limit=PAGE_LIMIT,
-            prefix="applist"
+            prefix="search"
         )
     )
+
+@router.callback_query(SearchStates.showing_results, F.data.startswith("search_p_"))
+async def paginate_search_results(callback: CallbackQuery, state: FSMContext, session: AsyncSession):
+    """Qidiruv natijalarini sahifalash (so'rov FSM da saqlanadi)."""
+    page = int(callback.data.split("search_p_")[1])
+    data = await state.get_data()
+    query = data.get("query", "")
+    await state.update_data(page=page)
+
+    app_service = AppService(session)
+    apps, total = await app_service.search_apps(query=query, page=page, limit=PAGE_LIMIT, only_active=True)
+
+    if not apps:
+        await callback.answer("Natijalar topilmadi.", show_alert=True)
+        return
+
+    text = f"🔎 <b>«{safe_html(query)}»</b> bo'yicha topilgan natijalar ({total} ta):\n\nKerakli ilovani tanlang:"
+    await callback.message.edit_text(
+        text,
+        parse_mode="HTML",
+        reply_markup=get_apps_paginated_keyboard(
+            apps,
+            current_page=page,
+            total_count=total,
+            limit=PAGE_LIMIT,
+            prefix="search"
+        )
+    )
+    await callback.answer()

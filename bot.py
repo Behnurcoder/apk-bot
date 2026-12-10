@@ -10,7 +10,13 @@ from aiogram.fsm.storage.redis import RedisStorage
 from config import config
 from database.database import init_db, engine
 from handlers import main_router
-from middlewares import DbSessionMiddleware
+from middlewares import (
+    AdminAuthMiddleware,
+    DbSessionMiddleware,
+    MaintenanceMiddleware,
+    SubscriptionMiddleware,
+    TextInputGuardMiddleware,
+)
 
 # Logging sozlamalari
 logging.basicConfig(
@@ -74,7 +80,13 @@ async def main() -> None:
     dp = Dispatcher(storage=storage)
 
     # Middlewarelarni ro'yxatdan o'tkazish
+    # DbSession birinchi turadi: keyingi middlewarelar sessiyani ishlatadi
     dp.update.middleware(DbSessionMiddleware())
+    dp.update.middleware(MaintenanceMiddleware())
+    dp.update.middleware(SubscriptionMiddleware())
+    dp.message.middleware(AdminAuthMiddleware())
+    dp.callback_query.middleware(AdminAuthMiddleware())
+    dp.message.middleware(TextInputGuardMiddleware())
 
     # Routerni ulash
     dp.include_router(main_router)
