@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import sys
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
@@ -9,6 +10,7 @@ from aiogram.fsm.storage.redis import RedisStorage
 
 from config import config
 from database.database import init_db, engine
+from health import start_health_server, stop_health_server
 from handlers import main_router
 from middlewares import (
     AdminAuthMiddleware,
@@ -28,11 +30,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+_health_runner = None
+
 async def on_startup(bot: Bot) -> None:
     """Bot ishga tushganda bajariladigan amallar."""
+    global _health_runner
+
     logger.info("Ma'lumotlar bazasi initsializatsiya qilinmoqda...")
     await init_db()
     logger.info("Ma'lumotlar bazasi tayyor.")
+
+    # Hosting platformalari (Northflank/Render va h.k.) uchun sog'liq tekshiruvi
+    try:
+        port = int(os.getenv("PORT", "8080"))
+        _health_runner = await start_health_server(port)
+    except Exception as e:
+        logger.warning(f"Health server ishga tushmadi: {e}")
 
     # Superadminga xabar yuborish
     if config.SUPERADMIN_ID > 0:
@@ -52,6 +65,7 @@ async def on_startup(bot: Bot) -> None:
 async def on_shutdown(bot: Bot) -> None:
     """Bot to'xtaganda bajariladigan amallar."""
     logger.info("Bot to'xtatilmoqda...")
+    await stop_health_server(_health_runner)
     await engine.dispose()
     logger.info("Ma'lumotlar bazasi ulanishlari yopildi.")
 

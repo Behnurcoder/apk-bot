@@ -253,3 +253,26 @@ sudo systemctl status app_finder
 - Admin amallari to'liq `admin_activity_logs` audit jadvaliga qayd etib boriladi.
 - Ommaviy xabarlarda Telegram Flood Limitlariga qat'iy rioya qilinadi.
 - Bot orqali faqat qonuniy va ruxsat berilgan dastur fayllari tarqatiladi.
+
+---
+
+## 🐳 Docker / Hosting (Northflank, Render va boshqalar)
+
+Bot long-polling orqali ishga tushadi, lekin hosting platformalari *health check* uchun HTTP javob kutadi. Shu sababli bot `PORT` (standart `8080`) portda quyidagi endpointlarni ochadi:
+
+- `GET /` → `{"status": "ok", "service": "app-finder-bot"}`
+- `GET /health` → shu javob
+
+Docker bilan ishga tushirish:
+
+```bash
+docker build -t apk-bot .
+docker run --env-file .env -p 8080:8080 apk-bot
+```
+
+Platforma sozlamalarida:
+- **Port:** `8080` (yoki `PORT` muhit o'zgaruvchisiga bergan qiymatingiz)
+- **Health check path:** `/health`
+- **Start command:** `python bot.py` (Dockerfile da avtomatik ko'rsatilgan)
+
+`.env` fayli Docker image ga kirmaydi (`.dockerignore`); token va `SUPERADMIN_ID` ni platformaning **Environment variables** bo'limida kiriting.
